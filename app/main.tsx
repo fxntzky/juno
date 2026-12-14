@@ -10,6 +10,7 @@ import "./styles/case-study.scss";
 import "./styles/commerce.scss";
 import "./styles/nav.scss";
 import "./styles/hero-watch.scss";
+import "./styles/watches.scss";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
