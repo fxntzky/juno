@@ -13,6 +13,7 @@ export const ProductPage = ({ slug, navigate }: { slug: string; navigate: (to: s
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -38,6 +39,9 @@ export const ProductPage = ({ slug, navigate }: { slug: string; navigate: (to: s
     setError(null);
     try {
       await addToCart({ productId: product.id, quantity: Math.min(quantity, availableToAdd) });
+      // A short confirmation beat before moving on to the cart.
+      setAdded(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 650));
       navigate('/cart');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not add this model to the cart.');
@@ -54,7 +58,7 @@ export const ProductPage = ({ slug, navigate }: { slug: string; navigate: (to: s
       <div className="xp-breadcrumb"><button onClick={() => navigate('/collection/digital-time')}>Digital Time</button><span>/</span><span>{product.name}</span></div>
       <div className="xp-product-layout">
         <div className="xp-product-media">
-          {media[activeImage] ? <img className="xp-product-image" src={media[activeImage].url} alt={media[activeImage].alt ?? product.name} /> : null}
+          {media[activeImage] ? <img key={activeImage} className="xp-product-image xp-swap-in" src={media[activeImage].url} alt={media[activeImage].alt ?? product.name} /> : null}
           <div className="xp-product-thumbs" aria-label="Product photographs">
             {media.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`View ${item.alt ?? `image ${index + 1}`}`} aria-pressed={activeImage === index} className={activeImage === index ? 'is-active' : ''} onClick={() => setActiveImage(index)}><img src={item.url} alt="" loading="lazy" /></button>)}
           </div>
@@ -66,8 +70,8 @@ export const ProductPage = ({ slug, navigate }: { slug: string; navigate: (to: s
           <p className="xp-product-price">{formatMoney(product.currentPrice)} <span>Illustrative price</span></p>
           <div className="xp-pdp-rule" />
           <p className="xp-pdp-label">Quantity</p>
-          <div className="xp-quantity-control"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button><span aria-live="polite">{Math.min(quantity, Math.max(1, availableToAdd))}</span><button type="button" aria-label="Increase quantity" disabled={quantity >= availableToAdd} onClick={() => setQuantity((value) => Math.min(Math.max(1, availableToAdd), value + 1))}>+</button></div>
-          <button className="xp-button xp-button--dark xp-pdp-add" disabled={adding || !canAdd} onClick={() => void handleAdd()}>{adding ? 'Adding…' : canAdd ? 'Add to demo cart ↗' : 'Unavailable'}</button>
+          <div className="xp-quantity-control"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button><span aria-live="polite" key={quantity} className="xp-qty-value">{Math.min(quantity, Math.max(1, availableToAdd))}</span><button type="button" aria-label="Increase quantity" disabled={quantity >= availableToAdd} onClick={() => setQuantity((value) => Math.min(Math.max(1, availableToAdd), value + 1))}>+</button></div>
+          <button className={`xp-button xp-button--dark xp-pdp-add ${added ? 'is-added' : ''}`} disabled={adding || !canAdd} onClick={() => void handleAdd()}>{added ? <>Added <span className="xp-check" aria-hidden="true">✓</span></> : adding ? 'Adding…' : canAdd ? <>Add to demo cart <span aria-hidden="true">↗</span></> : 'Unavailable'}</button>
           {error ? <p className="xp-product-error" role="alert">{error}</p> : null}
           <p className="xp-pdp-disclaimer">Interactive product concept. No real payment or shipping. No banking information required.</p>
           <div className="xp-pdp-rule" />

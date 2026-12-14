@@ -1,0 +1,377 @@
+/* =====================================================================
+   JUNO — Hero watch: live display + usable pushers over the photograph.
+   All positions are percentages of the 1536 × 1024 source image, so the
+   box must keep the photo's 3:2 ratio exactly (no object-fit letterboxing).
+   ===================================================================== */
+
+.xp-hero .xp-hero-watch {
+  aspect-ratio: 3 / 2;
+  height: auto;
+  max-height: none;
+  width: min(980px, 72vw, calc(max(690px, 100svh - var(--nav-h)) * 1.2));
+  -webkit-mask-image: none;
+  mask-image: none;
+  user-select: none;
+}
+
+.xp-hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 65% 76% at center, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 76% at center, #000 68%, transparent 100%);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .xp-hero .xp-hero-watch {
+    flex-shrink: 0;
+    width: min(100%, 780px, 61.5svh);
+  }
+}
+
+@media (max-width: 700px) {
+  .xp-hero .xp-hero-watch {
+    width: min(125%, 650px, 51svh);
+  }
+}
+
+/* ---------- Live display ---------- */
+
+.xp-hero-screen {
+  position: absolute;
+  left: 42.1%;
+  top: 37.9%;
+  width: 16.2%;
+  height: 10.6%;
+  container-type: inline-size;
+  border-radius: 4% / 9%;
+  overflow: hidden;
+  color: #161818;
+  background: linear-gradient(165deg, #dfe0dd 0%, #d2d3d0 55%, #c6c8c4 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .28);
+  transition: background .35s ease, box-shadow .35s ease, color .35s ease;
+
+  /* The diagonal glare of the photographed glass. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(118deg, transparent 52%, rgba(255, 255, 255, .28) 53%, rgba(255, 255, 255, .06) 72%, transparent 73%);
+  }
+
+  &.is-lit {
+    color: #0d2a2c;
+    background: linear-gradient(165deg, #bff4f6 0%, #86dde2 60%, #63cbd2 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, .2),
+      0 0 28px rgba(110, 220, 228, .75),
+      0 0 70px rgba(110, 220, 228, .35);
+  }
+
+  .lcd-digit .is-off {
+    fill: rgba(0, 0, 0, .045);
+  }
+}
+
+.xp-hero-screen-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 4cqw 5cqw 4.5cqw;
+}
+
+.xp-hero-screen-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 5.2cqw;
+  font-weight: 760;
+  letter-spacing: .1em;
+  line-height: 1;
+}
+
+.xp-hero-screen-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2cqw;
+
+  .lcd-digits {
+    gap: 1.4cqw;
+  }
+
+  .lcd-digits--xl .lcd-digit {
+    width: 14.5cqw;
+    height: 27cqw;
+  }
+
+  .lcd-digits--sm .lcd-digit {
+    width: 6.4cqw;
+    height: 11cqw;
+  }
+
+  .lcd-colon {
+    width: 3.6cqw;
+    height: 27cqw;
+    gap: 8cqw;
+
+    i {
+      width: 3cqw;
+      height: 3cqw;
+    }
+  }
+}
+
+/* Colon as second hand: both dots lit, the current half-minute's dot blinks each second. */
+.xp-hero-screen.is-blink-off .lcd-colon--top i:first-child,
+.xp-hero-screen.is-blink-off .lcd-colon--bottom i:last-child {
+  opacity: .08;
+}
+
+.xp-hero-screen-top .is-flash {
+  padding: 0 1.4cqw;
+  background: #161818;
+  color: #d9dad7;
+  border-radius: 1px;
+}
+
+.xp-hero-screen.is-lit .xp-hero-screen-top .is-flash {
+  background: #0d2a2c;
+  color: #9fe7eb;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp-hero-screen-main,
+  .xp-hero-screen-top > span:first-child {
+    animation: lcd-flicker .28s steps(3) both;
+  }
+}
+
+/* ---------- Pushers (hit areas over the photographed buttons) ---------- */
+
+.xp-hero-pusher {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  width: 3.4%;
+  height: 6.4%;
+  padding: 0;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 40%;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: box-shadow .3s ease, background-color .2s ease;
+
+  &--left { left: 38.3%; }
+  &--right { left: 61.65%; }
+  &--top { top: 39.4%; }
+  &--bottom { top: 48.6%; }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, .08);
+    box-shadow: 0 0 0 1px rgba(28, 36, 39, .35), 0 0 16px rgba(110, 220, 228, .45);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3f8f93;
+    outline-offset: 2px;
+  }
+
+  &.is-pressed {
+    background: rgba(0, 0, 0, .18);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4), 0 0 0 1px rgba(28, 36, 39, .4);
+  }
+
+  &.is-hint::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(18px, 2.4vw, 30px);
+    aspect-ratio: 1;
+    margin: calc(clamp(18px, 2.4vw, 30px) / -2) 0 0 calc(clamp(18px, 2.4vw, 30px) / -2);
+    border-radius: 50%;
+    border: 1px solid #3f8f93;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp-hero--ready .xp-hero-pusher.is-hint::after {
+    animation: xp-hero-hint 2s ease-out 2.2s infinite both;
+  }
+}
+
+.xp-hero-pusher-label {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  color: #3e4b4e;
+  font-size: clamp(.5rem, .62vw, .62rem);
+  font-weight: 650;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease, translate .4s var(--ease-out);
+
+  .xp-hero-pusher--left & {
+    right: calc(100% + 10px);
+    translate: 6px -50%;
+  }
+
+  .xp-hero-pusher--right & {
+    left: calc(100% + 10px);
+    translate: -6px -50%;
+  }
+
+  .xp-hero-watch:hover & {
+    opacity: .5;
+  }
+
+  .xp-hero-pusher:hover &,
+  .xp-hero-pusher:focus-visible &,
+  .xp-hero-pusher.is-pressed & {
+    opacity: 1;
+    translate: 0 -50%;
+    color: var(--xp-ink);
+  }
+}
+
+@keyframes xp-hero-hint {
+  0% { scale: .9; opacity: .9; }
+  100% { scale: 1.7; opacity: 0; }
+}
+
+/* ---------- Invitation (always visible) ---------- */
+
+.xp-hero-try {
+  position: absolute;
+  left: 71%;
+  top: 38.5%;
+  width: 16%;
+  padding-left: 14px;
+  border-left: 1px solid rgba(28, 36, 39, .35);
+  color: #4f5d60;
+  font-size: clamp(.56rem, .7vw, .7rem);
+  font-weight: 600;
+  letter-spacing: .14em;
+  line-height: 1.55;
+  text-transform: uppercase;
+  pointer-events: none;
+
+  p {
+    margin: 0;
+  }
+
+  p:nth-child(2) {
+    color: var(--xp-ink);
+  }
+}
+
+.xp-hero-try-help {
+  margin-top: 2px !important;
+  color: #7a8689;
+  font-size: .9em;
+  letter-spacing: .1em;
+}
+
+.xp-hero-try-mode {
+  margin-top: 10px !important;
+  color: #3f8f93;
+
+  span {
+    color: #7a8689;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xp-hero .xp-hero-try {
+    transition: opacity 1s ease 1.6s;
+  }
+
+  .xp-hero:not(.xp-hero--ready) .xp-hero-try {
+    opacity: 0;
+  }
+
+  .xp-hero-try-mode {
+    animation: xp-tick .35s var(--ease-out) both;
+  }
+}
+
+@media (max-width: 900px) {
+  .xp-hero-pusher {
+    width: 11%;
+    height: 9%;
+  }
+
+  /* Below the watch on small screens, centred, one line each. */
+  .xp-hero-try {
+    left: 50%;
+    top: auto;
+    bottom: 2%;
+    width: max-content;
+    max-width: 90vw;
+    translate: -50% 0;
+    padding: 0;
+    border: 0;
+    text-align: center;
+    font-size: .6rem;
+
+    p {
+      display: inline;
+    }
+
+    p + p::before {
+      content: ' ';
+    }
+
+    .xp-hero-try-mode {
+      display: block;
+      margin-top: 4px !important;
+    }
+  }
+}
+
+/* Text layers sit above the watch and, at mid widths, over its left pushers.
+   Only real controls take clicks; everything else lets them through to the watch. */
+.xp-hero .xp-hero-copy,
+.xp-hero .xp-hero-copy > *,
+.xp-hero .xp-hero-wordmark,
+.xp-hero .xp-hero-edition {
+  pointer-events: none;
+}
+
+.xp-hero .xp-hero-copy > button,
+.xp-hero .xp-hero-copy a {
+  pointer-events: auto;
+}
+
+/* Touch screens have no hover: keep the pusher names visible. */
+@media (hover: none) {
+  .xp-hero-pusher-label {
+    opacity: .55;
+  }
+}
+
+/* Time-up alarm: the digits flash until the beeps stop or a button is pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  .xp-hero-screen.is-alarm .xp-hero-screen-main,
+  .lcd-panel.is-alarm .lcd-main {
+    animation: xp-alarm-blink .5s steps(1) infinite;
+  }
+}
+
+@keyframes xp-alarm-blink {
+  0% { opacity: 1; }
+  50% { opacity: .1; }
+}

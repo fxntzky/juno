@@ -8,6 +8,8 @@ import {
 } from '../../catalog/media-manifest';
 
 import { JunoPreloader } from '../components/JunoPreloader';
+import { LcdModule } from '../components/LcdModule';
+import { HeroWatch } from '../components/HeroWatch';
 
 import { formatMoney } from '../lib/money';
 
@@ -98,6 +100,34 @@ const functions = [
   },
 ] as const;
 
+const BEHIND_STEPS = [
+  {
+    anchor: 'idea',
+    title: 'Idea',
+    detail: 'A feeling worth designing for.',
+  },
+  {
+    anchor: 'object',
+    title: 'Object',
+    detail: 'Industrial form and interaction.',
+  },
+  {
+    anchor: 'brand',
+    title: 'Brand',
+    detail: 'Name, voice, type and colour.',
+  },
+  {
+    anchor: 'commerce',
+    title: 'Commerce',
+    detail: 'A store that tells the story.',
+  },
+  {
+    anchor: 'code',
+    title: 'Code',
+    detail: 'Designed and shipped in the browser.',
+  },
+] as const;
+
 export const HomePage = ({
   navigate,
 }: {
@@ -110,6 +140,9 @@ export const HomePage = ({
     useState<ProductSummary[]>([]);
 
   const [catalogError, setCatalogError] =
+    useState(false);
+
+  const [introReady, setIntroReady] =
     useState(false);
 
   useEffect(() => {
@@ -163,11 +196,14 @@ export const HomePage = ({
     <div className="xp-home">
       <JunoPreloader
         heroSrc={campaignMedia.hero}
+        onDone={() => setIntroReady(true)}
       />
 
       {/* BRAND */}
       <section
-        className="xp-hero"
+        className={`xp-hero ${
+          introReady ? 'xp-hero--ready' : ''
+        }`}
         aria-labelledby="xp-hero-title"
       >
         <p
@@ -177,12 +213,7 @@ export const HomePage = ({
           JUNO
         </p>
 
-        <img
-          className="xp-hero-watch"
-          src={campaignMedia.hero}
-          alt="JUNO M83 digital watch, full front view"
-          loading="eager"
-        />
+        <HeroWatch src={campaignMedia.hero} />
 
         <div className="xp-hero-copy">
           <p className="xp-eyebrow">
@@ -221,6 +252,21 @@ export const HomePage = ({
         <p className="xp-hero-edition">
           M83 / DIGITAL TIME
         </p>
+
+        <button
+          type="button"
+          className="xp-scroll-cue"
+          onClick={() =>
+            document
+              .getElementById('overview')
+              ?.scrollIntoView({
+                behavior: 'smooth',
+              })
+          }
+        >
+          <span>Scroll</span>
+          <i aria-hidden="true" />
+        </button>
       </section>
 
       {/* OVERVIEW */}
@@ -438,6 +484,37 @@ export const HomePage = ({
               loading="lazy"
             />
           </figure>
+        </div>
+
+        <div
+          className="xp-module-demo"
+          aria-labelledby="xp-module-demo-title"
+        >
+          <div className="xp-module-demo-copy">
+            <p className="xp-eyebrow" data-reveal="up">
+              Interaction study
+            </p>
+            <h3
+              id="xp-module-demo-title"
+              data-reveal="up"
+            >
+              Four pushers.
+              <br />
+              One display.
+            </h3>
+            <p data-reveal="up">
+              The physical interface was
+              designed too. Press the
+              pushers on the case, or use
+              the legend, to walk through
+              the module the way the wrist
+              would.
+            </p>
+          </div>
+
+          <div data-reveal="scale">
+            <LcdModule />
+          </div>
         </div>
 
         <div
@@ -754,6 +831,7 @@ export const HomePage = ({
               <button
                 key={slug}
                 type="button"
+                data-tilt=""
                 className="xp-lineup-item"
                 onClick={() =>
                   toProduct(slug)
@@ -798,22 +876,95 @@ export const HomePage = ({
           </p>
         ) : null}
 
-        <footer
-          className="xp-mega-footer"
-          aria-label="JUNO footer"
-        >
-          <span>© 2026 JUNO</span>
-
-          <span>
-            DESIGNED IN ARGENTINA
-          </span>
-
-          <span>
-            DIGITAL TIME / INTERACTIVE
-            PROTOTYPE
-          </span>
-        </footer>
       </section>
+
+      {/* BEHIND THE PROJECT */}
+      <section
+        className="xp-behind"
+        id="behind"
+        aria-labelledby="xp-behind-title"
+      >
+        <div className="xp-behind-copy">
+          {chapter('11', 'Behind JUNO')}
+
+          <h2 id="xp-behind-title">
+            This watch
+            <br />
+            doesn’t exist.
+            <br />
+            <em>Yet.</em>
+          </h2>
+
+          <p>
+            JUNO is a design case study.
+            One idea, taken all the way:
+            from a feeling, to an object,
+            to a brand, to a working store.
+          </p>
+
+          <button
+            type="button"
+            className="xp-button xp-button--light"
+            onClick={() =>
+              navigate('/case-study')
+            }
+          >
+            Read the case study{' '}
+            <span aria-hidden="true">
+              ↗
+            </span>
+          </button>
+        </div>
+
+        <ol
+          className="xp-behind-steps"
+          data-stagger=""
+          aria-label="Project process"
+        >
+          {BEHIND_STEPS.map((step, index) => (
+            <li key={step.title}>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/case-study#${step.anchor}`,
+                  )
+                }
+              >
+                <span className="xp-behind-index">
+                  {String(index + 1).padStart(
+                    2,
+                    '0',
+                  )}
+                </span>
+                <strong>{step.title}</strong>
+                <span>{step.detail}</span>
+                <i aria-hidden="true">↗</i>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <footer
+        className="xp-mega-footer"
+        aria-label="JUNO footer"
+      >
+        <span>© 2026 JUNO</span>
+
+        <span>
+          DESIGNED IN ARGENTINA
+        </span>
+
+        <button
+          type="button"
+          onClick={() =>
+            navigate('/case-study')
+          }
+        >
+          DIGITAL TIME / CASE STUDY ↗
+        </button>
+      </footer>
     </div>
   );
 };

@@ -27,7 +27,7 @@ export const CollectionPage = ({ collectionId, navigate }: { collectionId: 'digi
       {loading ? <p className="xp-state">Loading collection…</p> : null}
       {error ? <p className="xp-state" role="alert">{error}</p> : null}
       <div className="xp-collection-grid">
-        {products.map((product) => <button className="xp-collection-card" key={product.id} onClick={() => navigate(`/product/${product.slug}`)}><span className="xp-collection-image"><img src={productImageBySlug[product.slug] ?? product.thumbnailUrl} alt={product.name} loading="lazy" /></span><span className="xp-collection-card-bottom"><strong>{product.name}</strong><span>{formatMoney(product.currentPrice)} <small>Demo ↗</small></span></span></button>)}
+        {products.map((product) => <button className="xp-collection-card" data-tilt="" key={product.id} onClick={() => navigate(`/product/${product.slug}`)}><span className="xp-collection-image"><img src={productImageBySlug[product.slug] ?? product.thumbnailUrl} alt={product.name} loading="lazy" /></span><span className="xp-collection-card-bottom"><strong>{product.name}</strong><span>{formatMoney(product.currentPrice)} <small>Demo ↗</small></span></span></button>)}
       </div>
       <p className="xp-collection-disclaimer">Concept collection. Prices and ordering are illustrative.</p>
     </div>

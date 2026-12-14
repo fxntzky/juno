@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 type Props = {
   heroSrc: string;
+  onDone?: () => void;
 };
 
 const MIN_VISIBLE_MS = 780;
@@ -73,6 +74,7 @@ const startPreloader = (heroSrc: string) => {
 
 export const JunoPreloader = ({
   heroSrc,
+  onDone,
 }: Props) => {
   const [visible, setVisible] = useState(
     preloadState !== 'done',
@@ -83,6 +85,7 @@ export const JunoPreloader = ({
   useEffect(() => {
     if (preloadState === 'done') {
       setVisible(false);
+      onDone?.();
       return;
     }
 
@@ -100,6 +103,7 @@ export const JunoPreloader = ({
       if (!active) return;
 
       setLeaving(true);
+      onDone?.();
 
       fadeTimer = window.setTimeout(() => {
         if (!active) return;
@@ -120,6 +124,8 @@ export const JunoPreloader = ({
       document.documentElement.style.overflow =
         previousOverflow;
     };
+    // onDone is a fire-once signal; re-running on its identity would restart the preloader.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heroSrc]);
 
   if (!visible) {
@@ -138,8 +144,12 @@ export const JunoPreloader = ({
       aria-live="polite"
     >
       <div className="xp-preloader__inner">
-        <p className="xp-preloader__brand">
-          JUNO
+        <p className="xp-preloader__brand" aria-hidden="true">
+          {'JUNO'.split('').map((letter, index) => (
+            <span key={index} style={{ ['--i' as string]: index }}>
+              {letter}
+            </span>
+          ))}
         </p>
 
         <span

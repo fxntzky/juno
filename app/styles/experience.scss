@@ -7,27 +7,7 @@
 }
 html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.xp-header {
-  position: sticky; z-index: 90; top: 0; background: rgba(250, 250, 249, .93);
-  color: var(--xp-ink); border-bottom: 1px solid var(--xp-edge); backdrop-filter: blur(16px);
-  button { background: transparent; background-image: none; color: inherit; border: 0; box-shadow: none; border-radius: 0; padding: 0; font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; }
-  button:hover { background: transparent; color: #526267; box-shadow: none; border: 0; }
-  button:focus-visible { outline: 2px solid #6d8d98; outline-offset: 4px; }
-}
-.xp-global-nav { height: 58px; max-width: 1800px; margin: auto; padding: 0 clamp(20px, 4.5vw, 90px); display: flex; align-items: center; justify-content: space-between; }
-.xp-header .xp-brand { font-weight: 550; font-size: 1.15rem; letter-spacing: .48em; }
-.xp-global-links { display: flex; align-items: center; gap: clamp(14px, 3vw, 50px); }
-.xp-header .xp-cart-link { margin-left: clamp(0px, 7vw, 145px); }
-.xp-product-nav {
-  border-top: 1px solid rgba(20,30,31,.08); padding: 0 clamp(20px, 4.5vw, 90px); height: 40px;
-  display: flex; align-items: center; justify-content: space-between; gap: 15px;
-  > strong { font-weight: 650; font-size: .8rem; white-space: nowrap; }
-  > strong span { color: #7a8587; font-weight: 400; margin-left: 8px; font-size: .72rem; }
-  > div { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
-  button { font-size: .66rem; letter-spacing: .025em; text-transform: none; white-space: nowrap; }
-  .xp-subnav-buy { background: var(--xp-ink); color: white; border-radius: 40px; padding: 5px 16px; font-weight: 600; }
-  .xp-subnav-buy:hover { background: #45565d; color: white; }
-}
+/* Navigation styles live in nav.scss. */
 
 /* ===== M83 / v6 — Native-scroll, content-first editorial rebuild ===== */
 html { scroll-behavior: smooth; scroll-padding-top: 105px; scroll-snap-type: none; }
@@ -64,7 +44,7 @@ body { scroll-snap-type: none; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: max(690px, calc(100svh - 98px));
+  min-height: max(690px, calc(100svh - var(--nav-h)));
   background: radial-gradient(ellipse at 50% 69%, #c6c9c8 0%, #e8eae9 45%, #fbfbfa 79%);
 }
 .xp-hero-wordmark {
@@ -352,7 +332,7 @@ body { scroll-snap-type: none; }
   .xp-lineup-item img { height: clamp(230px, 27vw, 360px); }
 }
 @media (max-width: 900px) {
-  .xp-hero { min-height: max(780px, calc(100svh - 98px)); padding: 45px 25px 54px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 15px; }
+  .xp-hero { min-height: max(780px, calc(100svh - var(--nav-h))); padding: 45px 25px 54px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 15px; }
   .xp-hero-wordmark { position: relative; top: auto; inset-inline: auto; font-size: clamp(3.1rem, 8vw, 5.5rem); letter-spacing: .40em; text-indent: .40em; }
   .xp-hero-watch { position: relative; top: auto; left: auto; transform: none; width: min(100%, 780px); max-height: 41svh; object-fit: contain; }
   .xp-hero-copy { position: relative; top: auto; left: auto; transform: none; width: min(100%, 580px); margin-inline: auto; gap: 12px; align-self: stretch; }
@@ -370,13 +350,7 @@ body { scroll-snap-type: none; }
   .xp-buy { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
-  .xp-global-nav { height: 53px; padding: 0 18px; }
-  .xp-global-links { gap: 15px; }
-  .xp-product-nav { padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
-  .xp-product-nav > strong span { display: none; }
-  .xp-product-nav > div { gap: 13px; }
-  .xp-product-nav > div button { font-size: .63rem; }
-  .xp-hero { min-height: max(720px, calc(100svh - 93px)); padding: 30px 24px 45px; }
+  .xp-hero { min-height: max(720px, calc(100svh - var(--nav-h))); padding: 30px 24px 45px; }
   .xp-hero-wordmark { font-size: clamp(3rem, 11vw, 4.8rem); top: auto; }
   .xp-hero-watch { width: min(125%, 650px); max-height: 34svh; flex-shrink: 1; }
   .xp-hero h1 { font-size: clamp(2.65rem, 10vw, 4.4rem); }
@@ -414,10 +388,6 @@ body { scroll-snap-type: none; }
   .xp-product-thumbs { overflow-x: auto; grid-template-columns: repeat(7, minmax(72px, 1fr)); }
 }
 @media (max-width: 400px) {
-  .xp-global-links { gap: 10px; }
-  .xp-header .xp-global-links button { font-size: .64rem; }
-  .xp-product-nav > div { gap: 10px; }
-  .xp-product-nav .xp-subnav-buy { padding: 4px 10px; }
   .xp-hero-wordmark, .xp-story-brand { font-size: 3.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
